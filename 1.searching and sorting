@@ -1,0 +1,165 @@
+#include <iostream>
+#include <cstring>
+#include <cstdlib>
+#include <algorithm>
+using namespace std;
+
+struct Student {
+    int id;
+    char name[50];
+    float cgpa;
+};
+
+Student* students = nullptr;
+int studentCount = 0;
+
+// Function to add student
+void addStudent() {
+    Student* temp = (Student*)realloc(students, (studentCount + 1) * sizeof(Student));
+    if (temp == nullptr) {
+        cout << "Memory allocation failed!" << endl;
+        return;
+    }
+    students = temp;
+    cout << "\nEnter ID: ";
+    cin >> students[studentCount].id;
+    cout << "Enter Name: ";
+    cin.ignore();
+    cin.getline(students[studentCount].name, 50);
+    cout << "Enter CGPA: ";
+    cin >> students[studentCount].cgpa;
+    studentCount++;
+    cout << "Student added successfully!\n";
+}
+
+// Linear Search by ID
+int linearSearch(int id) {
+    for (int i = 0; i < studentCount; i++) {
+        if (students[i].id == id)
+            return i;
+    }
+    return -1;
+}
+
+// Binary Search by ID
+int binarySearch(int id) {
+    int left = 0, right = studentCount - 1;
+    while (left <= right) {
+        int mid = (left + right) / 2;
+        if (students[mid].id == id)
+            return mid;
+        else if (students[mid].id < id)
+            left = mid + 1;
+        else
+            right = mid - 1;
+    }
+    return -1;
+}
+
+// Bubble Sort by CGPA
+void bubbleSortByCGPA(bool ascending = true) {
+    for (int i = 0; i < studentCount - 1; i++) {
+        for (int j = 0; j < studentCount - i - 1; j++) {
+            if ((ascending && students[j].cgpa > students[j + 1].cgpa) ||
+                (!ascending && students[j].cgpa < students[j + 1].cgpa)) {
+                swap(students[j], students[j + 1]);
+            }
+        }
+    }
+}
+
+// Selection Sort by Name
+void selectionSortByName() {
+    for (int i = 0; i < studentCount - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < studentCount; j++) {
+            if (strcmp(students[j].name, students[minIdx].name) < 0) {
+                minIdx = j;
+            }
+        }
+        if (minIdx != i) {
+            swap(students[i], students[minIdx]);
+        }
+    }
+}
+
+// Display all students
+void displayAll() {
+    cout << "\n--- Student Records ---\n";
+    if (studentCount == 0) {
+        cout << "No student records available.\n";
+        return;
+    }
+    for (int i = 0; i < studentCount; i++) {
+        cout << "ID: " << students[i].id
+             << ", Name: " << students[i].name
+             << ", CGPA: " << students[i].cgpa << endl;
+    }
+}
+
+// Linear and Binary Search Analysis
+void searchAnalysis(int id) {
+    cout << "\n[Linear Search - Unsorted]\n";
+    int lin = linearSearch(id);
+    if (lin != -1)
+        cout << "Found at index " << lin << ": " << students[lin].name << endl;
+    else
+        cout << "Not Found\n";
+
+    // Sort by ID for Binary Search
+    sort(students, students + studentCount, [](Student a, Student b) {
+        return a.id < b.id;
+    });
+
+    cout << "[Binary Search - After Sorting by ID]\n";
+    int bin = binarySearch(id);
+    if (bin != -1)
+        cout << "Found at index " << bin << ": " << students[bin].name << endl;
+    else
+        cout << "Not Found\n";
+}
+
+// Main Function
+int main() {
+    int choice, searchId;
+    while (true) {
+        cout << "\n===== STUDENT MANAGEMENT SYSTEM =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display All Students\n";
+        cout << "3. Linear & Binary Search by ID\n";
+        cout << "4. Sort by CGPA (Bubble Sort)\n";
+        cout << "5. Sort by Name (Selection Sort)\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+            case 2:
+                displayAll();
+                break;
+            case 3:
+                cout << "Enter ID to search: ";
+                cin >> searchId;
+                searchAnalysis(searchId);
+                break;
+            case 4:
+                bubbleSortByCGPA();
+                cout << "Sorted by CGPA (Ascending).\n";
+                break;
+            case 5:
+                selectionSortByName();
+                cout << "Sorted by Name (Alphabetically).\n";
+                break;
+            case 6:
+                free(students);
+                cout << "Exiting...\n";
+                return 0;
+            default:
+                cout << "Invalid choice.\n";
+        }
+    }
+    return 0;
+}
